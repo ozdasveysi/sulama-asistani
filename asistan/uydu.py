@@ -126,7 +126,15 @@ def indeksler(tarla, baslangic, bitis, onbellek="onbellek"):
     sahneler = sahneleri_bul(tarla, baslangic, bitis)
     if not sahneler:
         raise RuntimeError("Bu tarih aralığında Sentinel-2 görüntüsü bulunamadı.")
-    epsg = _epsg(sahneler[0])
+    epsg = None
+    for sahne in sahneler:  # eski arşivde bazı sahnelerin bantları eksik
+        try:
+            epsg = _epsg(sahne)
+            break
+        except Exception:
+            continue
+    if epsg is None:
+        raise RuntimeError("Sahnelerin hiçbiri okunamadı.")
     izgara = Izgara(tarla["sinir"], epsg)
     anahtar = "_".join(f"{v:.0f}" for v in izgara.bounds)
 
