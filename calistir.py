@@ -97,7 +97,7 @@ def main():
 
     son_goruntu = veri["goruntuler"][-1]["tarih"]
     sonuc = {
-        "tarla": tarla["ad"], "tarih": bugun, "durum": durum, "son_uydu": son_goruntu,
+        "tarla": tarla["ad"], "tarih": bugun, "durum": durum, "son_uydu": son_goruntu, "demo": bool(demo),
         "alan_donum": round(toplam_alan / 1000, 1),
         "hava": [{k: h[k] for k in ("tarih", "et0", "yagis", "tmax", "tahmin")} for h in hava[i:i + 8]],
         "bolgeler": bolgeler,

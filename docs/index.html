@@ -36,6 +36,7 @@ h2{font-size:18px;margin:0 0 8px}
 </head>
 <body>
 <header><h1 id="ad">Sulama asistanı</h1><p id="alt">Yükleniyor…</p></header>
+<div id="demo" hidden style="background:#d9861c;color:#1a1205;font-weight:600;padding:10px 16px;font-size:15px"></div>
 <main>
   <div class="card" id="ozet"></div>
   <div id="bolgeler" style="display:grid;gap:10px"></div>
@@ -54,6 +55,7 @@ const gun=t=>new Date(t+'T12:00:00').toLocaleDateString('tr-TR',{day:'numeric',m
 const kisa=t=>new Date(t+'T12:00:00').toLocaleDateString('tr-TR',{weekday:'short'});
 function ciz(d){
   $('ad').textContent=d.tarla;
+  if(d.demo){$('demo').hidden=false;$('demo').textContent=`Sunum modu: geçen sezondan ${gun(d.tarih)} 2026 günü “bugün” gibi gösteriliyor. Gerçek sezonda bu şerit kalkar.`}
   $('alt').textContent=gun(d.tarih)+(d.alan_donum?` · ${d.alan_donum} dönüm`:'');
   if(!d.bolgeler){$('ozet').innerHTML=`<p class="big">${esc(d.mesaj)}</p>`;return}
   const acil=d.bolgeler.filter(b=>b.oneri&&b.oneri.gun_sonra<=1).length;
