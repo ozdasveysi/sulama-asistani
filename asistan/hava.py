@@ -40,13 +40,21 @@ def gunluk(lat, lon, baslangic, bitis, bugun=None, dosya=None):
             veri.update(_getir(ARSIV, latitude=lat, longitude=lon, start_date=baslangic, end_date=arsiv_son))
         if bitis > arsiv_son:
             veri.update(_getir(TAHMIN, latitude=lat, longitude=lon, past_days=7, forecast_days=8))
-    gunler = []
+    # Her gün mutlaka listede olmalı (model günleri sırayla sayar). Eksik gün varsa
+    # bir önceki günün değeri kullanılır, yağış 0 kabul edilir.
+    gunler, eksik, onceki = [], [], None
     g = dt.date.fromisoformat(baslangic)
     son = dt.date.fromisoformat(bitis)
     while g <= son:
         t = g.isoformat()
-        if t in veri:
-            e, p, m = veri[t]
-            gunler.append({"tarih": t, "et0": e or 0.0, "yagis": p or 0.0, "tmax": m, "tahmin": t > bugun})
+        e, p, m = veri.get(t, (None, None, None))
+        if e is None:
+            eksik.append(t)
+            e, m = (onceki["et0"], onceki["tmax"]) if onceki else (0.0, None)
+            p = 0.0
+        onceki = {"tarih": t, "et0": e, "yagis": p or 0.0, "tmax": m, "tahmin": t > bugun}
+        gunler.append(onceki)
         g += dt.timedelta(days=1)
+    if eksik:
+        print(f"  Uyarı: {len(eksik)} günün hava verisi yok ({eksik[0]} … {eksik[-1]}), önceki günle dolduruldu.")
     return gunler
