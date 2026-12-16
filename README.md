@@ -25,7 +25,7 @@ Hiçbir veri kaynağı ücret, üyelik ya da anahtar istemez.
 | `asistan/model.py` | Bölgeleme, NDVI → Kc, su dengesi, öneri |
 | `docs/` | Telefon uygulaması (index.html) ve her gün güncellenen oneri.json, harita.png |
 | `.github/workflows/gunluk.yml` | Her sabah 06:00'da otomatik çalıştırma |
-| `ornek/` | Harran örnek tarlası için 2026 hava verisi ve örnek çiftçi takvimi |
+| `ornek/` | Batman örnek tarlası için 2026 hava verisi ve örnek çiftçi takvimi |
 
 ## Bilgisayarda çalıştırma
 
@@ -33,7 +33,7 @@ Python 3.10 veya üstü gerekir.
 
 ```
 pip install -r requirements.txt
-python calistir.py --tarih 2026-08-12          # 12 Ağustos'u "bugün" gibi çalıştırır (sunum için)
+python calistir.py --tarih 2026-07-01          # 1 Temmuz'u "bugün" gibi çalıştırır (sunum için)
 python gecmis_sezon.py --ciftci ornek/ciftci_2026_ornek.csv --wapor
 ```
 
@@ -80,9 +80,9 @@ python gecmis_sezon.py --ciftci ciftci_2026.csv --wapor
    - Depoda **Settings → Secrets and variables → Actions** bölümüne `TELEGRAM_TOKEN` ve `TELEGRAM_CHAT` ekleyin.
 5. **Actions** sekmesinden “Günlük sulama önerisi” → “Run workflow” ile ilk kez elle çalıştırın.
 
-**Sunum modu:** `tarla.json` içinde `"demo_tarih": "2026-08-12"` satırı varsa program o günü "bugün" kabul eder ve bildirim göndermez. Gerçek sezon başlayınca bu satırı silin.
+**Sunum modu:** `tarla.json` içinde `"demo_tarih": "2026-07-01"` satırı varsa program o günü "bugün" kabul eder ve bildirim göndermez. Gerçek sezon başlayınca bu satırı silin.
 
-Sezon dışında (ekimden önce) uygulama "Öneriler ekimden sonra başlayacak" der. Jüriye göstermek için bilgisayarda `--tarih 2026-08-12` ile geçmiş bir günü çalıştırıp `docs/` klasörünü yükleyin.
+Sezon dışında (ekimden önce) uygulama "Öneriler ekimden sonra başlayacak" der. Jüriye göstermek için bilgisayarda `--tarih 2026-07-01` ile geçmiş bir günü çalıştırıp `docs/` klasörünü yükleyin.
 
 ## Model özeti
 

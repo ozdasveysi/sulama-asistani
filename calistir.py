@@ -2,7 +2,7 @@
 
 Kullanım:
     python calistir.py                       # bugün için
-    python calistir.py --tarih 2026-08-12    # geçmiş bir günü "bugünmüş gibi" çalıştır (sunum için)
+    python calistir.py --tarih 2026-07-01    # geçmiş bir günü "bugünmüş gibi" çalıştır (sunum için)
 """
 import argparse
 import datetime as dt
