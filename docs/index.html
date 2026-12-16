@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sulama asistanı</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f5d3a">
+<link rel="apple-touch-icon" href="ikon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f5ee,#0f1712);--card:light-dark(#fff,#18231c);--ink:light-dark(#17201a,#e8eee9);--mut:light-dark(#5b665e,#9fb0a5);--line:light-dark(#dfe3da,#2a3a30);--g:#1f5d3a;--w:#1b74d1;--w2:light-dark(#e2effc,#14283d);--o:#d9861c;--o2:light-dark(#fbefdc,#3a2a12);--r:#c4422b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--g);color:#fff;padding:16px 16px 20px}
+header h1{margin:0;font-size:24px;line-height:1.15}
+header p{margin:4px 0 0;color:#cfe3d5;font-size:14px}
+main{max-width:640px;margin:0 auto;padding:12px 12px 40px;display:grid;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+img.map{width:100%;border-radius:10px;image-rendering:pixelated;display:block;background:#0b1a10}
+.seg{display:flex;gap:6px;margin-top:8px}
+.seg button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 15px system-ui}
+.seg button[aria-pressed=true]{background:var(--g);color:#fff;border-color:var(--g)}
+.z{border-radius:12px;padding:12px 14px;border:1px solid var(--line);display:grid;gap:6px}
+.z.now{background:var(--w2);border-color:var(--w)}.z.soon{background:var(--o2);border-color:var(--o)}
+.z h3{margin:0;font-size:17px;display:flex;align-items:center;gap:8px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.big{font-size:18px;font-weight:700}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%}
+.mut{color:var(--mut);font-size:14px}
+.wx{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;text-align:center;font-size:12px}
+.wx div{padding:6px 0;border-radius:8px;background:var(--bg)}
+.wx b{display:block;font-size:13px}
+svg{width:100%;display:block}
+h2{font-size:18px;margin:0 0 8px}
+</style>
+</head>
+<body>
+<header><h1 id="ad">Sulama asistanı</h1><p id="alt">Yükleniyor…</p></header>
+<main>
+  <div class="card" id="ozet"></div>
+  <div id="bolgeler" style="display:grid;gap:10px"></div>
+  <div class="card"><h2>Tarla</h2><img class="map" id="map" src="harita.png" alt="Tarla bölgeleri haritası">
+    <div class="seg"><button data-k="harita.png" aria-pressed="true">Bölgeler</button><button data-k="ndvi.png" aria-pressed="false">NDVI</button></div>
+    <p class="mut" id="lej"></p></div>
+  <div class="card"><h2>Hava (önümüzdeki günler)</h2><div class="wx" id="wx"></div><p class="mut">Üstte gün, ortada buharlaşma (ET0, mm), altta yağış (mm).</p></div>
+  <div class="card"><h2>Toprakta eksik su: son 30 gün ve önümüzdeki hafta</h2><svg id="ch" viewBox="0 0 600 180" height="180"></svg><p class="mut">Çizgi turuncu eşiğe ulaşınca bitki susuz kalmaya başlar.</p></div>
+  <p class="mut" id="kaynak"></p>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const gun=t=>new Date(t+'T12:00:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long'});
+const kisa=t=>new Date(t+'T12:00:00').toLocaleDateString('tr-TR',{weekday:'short'});
+function ciz(d){
+  $('ad').textContent=d.tarla;
+  $('alt').textContent=gun(d.tarih)+(d.alan_donum?` · ${d.alan_donum} dönüm`:'');
+  if(!d.bolgeler){$('ozet').innerHTML=`<p class="big">${esc(d.mesaj)}</p>`;return}
+  const acil=d.bolgeler.filter(b=>b.oneri&&b.oneri.gun_sonra<=1).length;
+  $('ozet').innerHTML=`<p class="big" style="margin:0">${d.durum!=='sezon'?esc(d.mesaj):acil?`${acil} bölgede bugün veya yarın sulama gerekiyor`:d.bolgeler.some(b=>b.oneri)?'Bu hafta sulama planlandı':'Bu hafta sulama gerekmiyor'}</p>`;
+  $('bolgeler').innerHTML=d.bolgeler.map(b=>{const o=b.oneri;let c='',m='7 gün içinde sulama gerekmiyor.';
+    if(o){const ne=o.gun_sonra===0?'Bugün':o.gun_sonra===1?'Yarın':`${o.gun_sonra} gün sonra (${gun(o.tarih)})`;c=o.gun_sonra<=1?'now':'soon';
+      m=`<span class="big">${ne}: ${o.brut_mm} mm su verin</span><br><span class="mut">≈ ${o.m3.toLocaleString('tr-TR')} m³, yaklaşık ${String(o.saat).replace('.',',')} saat</span>`}
+    const p=b.doluluk;return `<div class="z ${c}"><h3><span class="dot" style="background:${esc(b.renk)}"></span>${esc(b.ad)} · ${b.donum} dönüm</h3><div>${m}</div>
+      <div class="bar" title="Toprakta kalan kullanılabilir su"><i style="width:${p}%;background:${b.eksik_mm>b.esik_mm?'var(--r)':p<60?'var(--o)':'var(--w)'}"></i></div><span class="mut">Toprakta kalan kullanılabilir su: %${p} · NDVI ${String(b.ndvi).replace('.',',')}</span></div>`}).join('');
+  $('lej').innerHTML=d.bolgeler.map(b=>`<span style="color:${esc(b.renk)}">●</span> ${esc(b.ad)}`).join(' &nbsp; ')+` · Son uydu görüntüsü: ${gun(d.son_uydu)}`;
+  $('wx').innerHTML=d.hava.map(h=>`<div${h.tahmin?'':' style="outline:2px solid var(--g)"'}><b>${kisa(h.tarih)}</b>${h.et0.toFixed(1).replace('.',',')}<br><span style="color:var(--w)">${h.yagis?h.yagis.toFixed(0):'–'}</span></div>`).join('');
+  const b=d.bolgeler,n=b[0].grafik.eksik.length,mx=Math.max(...b.flatMap(x=>x.grafik.eksik.concat(x.grafik.esik)))*1.1||1;
+  const X=i=>10+580*i/Math.max(1,n-1),Y=v=>10+160*v/mx;
+  $('ch').innerHTML=b.map(x=>`<path d="${x.grafik.esik.map((v,i)=>(i?'L':'M')+X(i)+','+Y(v)).join('')}" fill="none" stroke="var(--o)" stroke-dasharray="5 4"/><path d="${x.grafik.eksik.map((v,i)=>(i?'L':'M')+X(i)+','+Y(v)).join('')}" fill="none" stroke="${esc(x.renk)}" stroke-width="2.5"/>`).join('');
+  $('kaynak').textContent=`Veri: Copernicus Sentinel-2, Open-Meteo. Hesap: FAO-56 su dengesi. Güncelleme: ${d.olusturma||''}`;
+}
+document.querySelector('.seg').addEventListener('click',e=>{const k=e.target.dataset.k;if(!k)return;$('map').src=k+'?'+Date.now();document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===k))});
+fetch('oneri.json?'+Date.now()).then(r=>r.json()).then(ciz).catch(e=>{$('alt').textContent='Öneri dosyası okunamadı: '+e.message});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>

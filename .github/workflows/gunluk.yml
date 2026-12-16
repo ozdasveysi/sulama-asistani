@@ -1,0 +1,33 @@
+# Her sabah 06:00'da (Türkiye saati) öneriyi hesaplar, docs/ klasörünü günceller, gerekirse Telegram'a yazar.
+name: Günlük sulama önerisi
+on:
+  schedule:
+    - cron: "0 3 * * *"      # 03:00 UTC = 06:00 TR
+  workflow_dispatch:          # Actions sekmesinden elle de çalıştırılabilir
+permissions:
+  contents: write
+jobs:
+  oneri:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - uses: actions/cache@v4
+        with:
+          path: onbellek
+          key: uydu-${{ github.run_id }}
+          restore-keys: uydu-
+      - run: python calistir.py --bildirim
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT: ${{ secrets.TELEGRAM_CHAT }}
+      - run: |
+          git config user.name "sulama-asistani"
+          git config user.email "actions@users.noreply.github.com"
+          git add docs
+          git diff --cached --quiet || git commit -m "Günlük öneri $(date +%F)"
+          git push
