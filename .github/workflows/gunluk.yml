@@ -21,12 +21,8 @@ jobs:
           path: onbellek
           key: uydu-${{ github.run_id }}
           restore-keys: uydu-
-      # DEMO_TARIH değişkeni doluysa (ör. 2026-08-12) o gün "bugün" gibi çalışır ve bildirim gönderilmez.
-      # Gerçek sezonda Settings → Secrets and variables → Actions → Variables'tan DEMO_TARIH'i silin.
-      - run: |
-          if [ -n "$DEMO_TARIH" ]; then python calistir.py --tarih "$DEMO_TARIH"; else python calistir.py --bildirim; fi
+      - run: python calistir.py --bildirim
         env:
-          DEMO_TARIH: ${{ vars.DEMO_TARIH }}
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT: ${{ secrets.TELEGRAM_CHAT }}
       - run: |

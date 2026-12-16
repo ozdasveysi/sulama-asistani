@@ -80,7 +80,7 @@ python gecmis_sezon.py --ciftci ciftci_2026.csv --wapor
    - Depoda **Settings → Secrets and variables → Actions** bölümüne `TELEGRAM_TOKEN` ve `TELEGRAM_CHAT` ekleyin.
 5. **Actions** sekmesinden “Günlük sulama önerisi” → “Run workflow” ile ilk kez elle çalıştırın.
 
-**Sunum modu:** Depoda **Settings → Secrets and variables → Actions → Variables** altında `DEMO_TARIH` değişkeni varsa (ör. `2026-08-12`), otomatik çalışma o günü "bugün" kabul eder ve bildirim göndermez. Gerçek sezon başlayınca bu değişkeni silin.
+**Sunum modu:** `tarla.json` içinde `"demo_tarih": "2026-08-12"` satırı varsa program o günü "bugün" kabul eder ve bildirim göndermez. Gerçek sezon başlayınca bu satırı silin.
 
 Sezon dışında (ekimden önce) uygulama "Öneriler ekimden sonra başlayacak" der. Jüriye göstermek için bilgisayarda `--tarih 2026-08-12` ile geçmiş bir günü çalıştırıp `docs/` klasörünü yükleyin.
 

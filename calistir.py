@@ -35,7 +35,7 @@ def tr_tarih(t):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tarla", default="tarla.json")
-    ap.add_argument("--tarih", default=dt.date.today().isoformat())
+    ap.add_argument("--tarih", help="varsayılan: bugün (tarla.json'da demo_tarih varsa o gün)")
     ap.add_argument("--sulamalar", default="sulamalar.csv", help="bu sezon yapılan sulamaların kaydı")
     ap.add_argument("--hava-dosyasi", help="internet yerine kayıtlı Open-Meteo cevabı (deneme için)")
     ap.add_argument("--cikti", default="docs")
@@ -43,7 +43,11 @@ def main():
     a = ap.parse_args()
 
     tarla = ortak.ayar_oku(a.tarla)
-    bugun = a.tarih
+    demo = not a.tarih and tarla.get("demo_tarih")
+    bugun = a.tarih or tarla.get("demo_tarih") or dt.date.today().isoformat()
+    if demo:
+        print(f"Sunum modu: {bugun} bugünmüş gibi hesaplanıyor, bildirim gönderilmeyecek.")
+        a.bildirim = False
     t0 = tarla["ekim"]
     bitis = min(tarla["hasat"], (dt.date.fromisoformat(bugun) + dt.timedelta(days=7)).isoformat())
     durum = "sezon"
