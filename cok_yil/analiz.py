@@ -21,14 +21,15 @@ def calis(y,ndvi_pts,ekim,hasat,son):
            et0=sum(h['et0'] for h in hv[s0:e1+1]),yagis=sum(h['yagis'] for h in hv[s0:e1+1]),
            sicak=sum(1 for h in hv if h['tmax'] and h['tmax']>=40),stres=o['stres_gun'])
     return r
-# 2026 curve shifted to each year, fixed calendar
-c26=Y['2026']; e26,h26,s26=takvim(c26,2026)
-sonuc={}
-for y in range(2018,2027):
-    pts=Y[str(y)]; ek,ha,so=takvim(pts,y)
-    A=calis(y,pts,ek,ha,so)
-    sh=[(str(D(a).replace(year=y)),n,m) for a,n,m in c26]
-    B=calis(y,sh,e26.replace(year=y),h26.replace(year=y),s26.replace(year=y))
-    sonuc[y]=dict(ekim=str(ek),hasat=str(ha),gercek=A,sabit=B,tepe=max(n for _,n,_ in pts))
-    print(y,ek,ha,f"tepe {sonuc[y]['tepe']:.2f} | gerçek: ET0 {A['et0']:.0f} yağış {A['yagis']:.0f} ETc {A['etc']:.0f} brüt {A['brut']:.0f} ({A['n']}x) | sabit: ET0 {B['et0']:.0f} ETc {B['etc']:.0f} brüt {B['brut']:.0f} ({B['n']}x) sıcak {B['sicak']}")
-json.dump(sonuc,open('cok_yil/analiz.json','w'))
+if __name__ == "__main__":
+    # 2026 curve shifted to each year, fixed calendar
+    c26=Y['2026']; e26,h26,s26=takvim(c26,2026)
+    sonuc={}
+    for y in range(2018,2027):
+        pts=Y[str(y)]; ek,ha,so=takvim(pts,y)
+        A=calis(y,pts,ek,ha,so)
+        sh=[(str(D(a).replace(year=y)),n,m) for a,n,m in c26]
+        B=calis(y,sh,e26.replace(year=y),h26.replace(year=y),s26.replace(year=y))
+        sonuc[y]=dict(ekim=str(ek),hasat=str(ha),gercek=A,sabit=B,tepe=max(n for _,n,_ in pts))
+        print(y,ek,ha,f"tepe {sonuc[y]['tepe']:.2f} | gerçek: ET0 {A['et0']:.0f} yağış {A['yagis']:.0f} ETc {A['etc']:.0f} brüt {A['brut']:.0f} ({A['n']}x) | sabit: ET0 {B['et0']:.0f} ETc {B['etc']:.0f} brüt {B['brut']:.0f} ({B['n']}x) sıcak {B['sicak']}")
+    json.dump(sonuc,open('cok_yil/analiz.json','w'))
