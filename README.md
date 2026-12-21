@@ -25,7 +25,8 @@ Hiçbir veri kaynağı ücret, üyelik ya da anahtar istemez.
 | `asistan/model.py` | Bölgeleme, NDVI → Kc, su dengesi, öneri |
 | `docs/` | Telefon uygulaması (index.html) ve her gün güncellenen oneri.json, harita.png |
 | `.github/workflows/gunluk.yml` | Her sabah 06:00'da otomatik çalıştırma |
-| `ornek/` | Batman örnek tarlası için 2026 hava verisi ve örnek çiftçi takvimi |
+| `ornek/` | Batman örnek tarlası için hava verisi (2018–2026) ve kod denemesi için UYDURMA çiftçi takvimi |
+| `cok_yil/` | Araştırma analizleri: 9 yıl su ihtiyacı, 9 sezon WaPOR doğrulaması, bölge kalıcılığı |
 
 ## Bilgisayarda çalıştırma
 
@@ -34,8 +35,10 @@ Python 3.10 veya üstü gerekir.
 ```
 pip install -r requirements.txt
 python calistir.py --tarih 2026-07-01          # 1 Temmuz'u "bugün" gibi çalıştırır (sunum için)
-python gecmis_sezon.py --ciftci ornek/ciftci_2026_ornek.csv --wapor
+python gecmis_sezon.py --hava-dosyasi ornek/hava_batman_2026.json --wapor
 ```
+
+> **Uyarı:** `ornek/UYDURMA_ciftci_takvimi_sadece_kod_denemesi.csv` uydurma bir çiftçi takvimidir; yalnızca `--ciftci` seçeneğinin çalıştığını denemek içindir. Raporda **hiçbir bulguda kullanılmaz**.
 
 İlk çalıştırma uydu görüntülerini indirdiği için birkaç dakika sürer. Sonrakiler `onbellek/` klasörünü kullanır.
 Telefon ekranını bilgisayarda görmek için: `python -m http.server -d docs 8000`, sonra tarayıcıda `http://localhost:8000`.
@@ -47,7 +50,21 @@ Telefon ekranını bilgisayarda görmek için: `python -m http.server -d docs 80
 3. **Toprak:** `kil`, `tin` veya `kum`. **Yöntem:** `salma`, `yagmurlama` veya `damla`. **Debi:** pompanın ya da prizin m³/saat değeri.
 4. `mgrs` alanını silebilirsiniz. Program uydu sahnelerini kendisi bulur. Bu alan yalnızca yedek yol içindir.
 
-## Geçen sezon analizi (araştırma sorusu)
+## Rapordaki bulguları yeniden üretmek
+
+Araştırma sorusu: NDVI tabanlı FAO-56 modeli, tarlanın su tüketimini FAO WaPOR'a göre ne kadar doğru hesaplar; su ihtiyacı son 9 yılda nasıl değişti?
+
+| Bulgu | Komut | Çıktı |
+| --- | --- | --- |
+| 2026 sezonu, WaPOR ile ay ay | `python gecmis_sezon.py --hava-dosyasi ornek/hava_batman_2026.json --wapor` | `sonuclar/ozet.md`, `gunluk.csv` |
+| 2018–2026 tarla NDVI serileri (uzun sürer) | `python cok_yil/ndvi_yillar.py` | `cok_yil/ndvi_yillar.json` |
+| H4: 9 yıl iklim ve su ihtiyacı | `python cok_yil/analiz.py` | `cok_yil/analiz.json`, `sonuc.csv`, `cok_yil.png` |
+| H1: 9 sezon WaPOR doğrulaması | `python cok_yil/wapor_yillar.py` | `cok_yil/wapor_yillar.json`, `wapor_yillar.png` |
+| H3: Bölgeler kalıcı mı? | `python cok_yil/bolge_kalicilik.py` | `cok_yil/bolge_kalicilik.json`, `.png` |
+
+2018–2025 hava verisi `ornek/hava_batman_2018_2026.json` dosyasındadır (Open-Meteo ERA5 arşivi, Nisan–Ekim). Özet sonuçlar: 9 sezonda model–WaPOR r = 0,94, sezon farkı −%3…+%9; 2021–25 su ihtiyacı 2018–20'ye göre +%6; tarla içi bölgeler kalıcı değil (fark ~%4).
+
+## Gerçek çiftçi verisiyle karşılaştırma (gelecek çalışma)
 
 Çiftçinin 2026 sulamalarını `ciftci_2026.csv` dosyasına yazın:
 

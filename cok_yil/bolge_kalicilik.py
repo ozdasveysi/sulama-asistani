@@ -35,5 +35,13 @@ zayif_say = sum((X[i] <= np.quantile(X[i], 1/3)).astype(int) for i in range(len(
 print("9 yılın en az 7'sinde zayıf olan piksel oranı: %.0f%%; hiç zayıf olmayan: %.0f%%" % (100*(zayif_say>=7).mean(), 100*(zayif_say==0).mean()))
 print("şans eseri beklenen (bağımsız olsaydı) en az 7/9: %.1f%%" % (100*sum(__import__('math').comb(9,k)*(1/3)**k*(2/3)**(9-k) for k in range(7,10))))
 json.dump({"yillar": yil, "korelasyon": R.tolist(), "tablo": tablo, "zayif_say": zayif_say.tolist()}, open("cok_yil/bolge_kalicilik.json", "w"))
-np.save("/tmp/zayif_say.npy", np.where(m, 0, -1).astype(int)); 
-img = np.full(m.shape, np.nan); img[m] = zayif_say; np.save("/tmp/zayif_img.npy", img)
+import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
+img = np.full(m.shape, np.nan); img[m] = zayif_say
+fig, ax = plt.subplots(1, 2, figsize=(10, 4), dpi=200)
+c = ax[0].imshow(img, cmap='YlOrBr', vmin=0, vmax=9); ax[0].axis('off')
+plt.colorbar(c, ax=ax[0], fraction=.04, label='kaç yıl "zayıf" bölgede')
+ax[0].set_title('Her piksel 9 yılın kaçında zayıf üçte birde?', fontsize=10, loc='left')
+c2 = ax[1].imshow(R, cmap='RdBu_r', vmin=-1, vmax=1)
+ax[1].set_xticks(range(len(yil)), yil, rotation=90, fontsize=8); ax[1].set_yticks(range(len(yil)), yil, fontsize=8)
+plt.colorbar(c2, ax=ax[1], fraction=.04, label='r'); ax[1].set_title('Yıllar arası NDVI haritası benzerliği', fontsize=10, loc='left')
+plt.tight_layout(); plt.savefig('cok_yil/bolge_kalicilik.png')

@@ -1,3 +1,4 @@
+"""2018–2026: tarlanın her bulutsuz Sentinel-2 görüntüsündeki ortalama NDVI ve NDMI değeri. Çıktı: ndvi_yillar.json"""
 import sys,json,numpy as np; sys.path.insert(0,'.')
 from asistan import ortak, uydu
 t=ortak.ayar_oku('tarla.json')
